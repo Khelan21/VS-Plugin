@@ -1,0 +1,17 @@
+rules:
+  - id: express-missing-auth-middleware
+    patterns:
+      # Match any Express route handler (get/post/put/delete)
+      - pattern: $APP.$METHOD(...)
+      - pattern-inside: |
+          const $REQ = require('express');
+          ...
+          const $APP = $REQ();
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: (?i)(get|post|put|delete)
+      # Ensure requireAuth (or similar middleware) is not present
+      - pattern-not-inside: $APP.$METHOD(..., requireAuth, ...)
+    message: "Route is missing an authorization check. Ensure user roles or permissions are validated."
+    languages: [javascript, typescript]
+    severity: WARNING
